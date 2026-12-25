@@ -769,7 +769,7 @@ namespace Mogwai
             if (pe->mouseEvent(mouseEvent)) return true;
         }
 
-        if (mGraphs.size()) mGraphs[mActiveGraph].pGraph->onMouseEvent(mouseEvent);
+        if (mGraphs.size() && mGraphs[mActiveGraph].pGraph->onMouseEvent(mouseEvent)) return true;
         return mpScene ? mpScene->onMouseEvent(mouseEvent) : false;
     }
 
@@ -779,7 +779,7 @@ namespace Mogwai
         {
             if (pe->keyboardEvent(keyEvent)) return true;
         }
-        if (mGraphs.size()) mGraphs[mActiveGraph].pGraph->onKeyEvent(keyEvent);
+        if (mGraphs.size() && mGraphs[mActiveGraph].pGraph->onKeyEvent(keyEvent)) return true;
         if (mpScene && mpScene->onKeyEvent(keyEvent)) return true;
         // DEMO21 Opera
         if (mKeyCallback)
