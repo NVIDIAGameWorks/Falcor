@@ -73,16 +73,15 @@ public:
 
     RenderGraphUI* getRenderGraphUI() { return mpRenderGraphUI; }
 
-    void setPopupNode(ImGui::Node* pFocusedNode) { mpFocusedNode = pFocusedNode; }
-
     ImGui::Node* getPopupNode() { return mpFocusedNode; }
 
-    void setPopupPin(uint32_t pinIndex, bool isInput)
+    void setPopupPin(ImGui::Node* pFocusedNode, uint32_t pinIndex, bool isInput)
     {
         if (ImGui::IsAnyMouseDown())
         {
             mPopupPinHoverTime = 0.0f;
             mPinIndexToDisplay = -1;
+            mpFocusedNode = nullptr;
         }
 
         if ((pinIndex != -1)) //&& pinIndex != mPinIndexToDisplay)
@@ -98,6 +97,7 @@ public:
 
         if (mPopupPinHoverTime >= kTimeTillPopup)
             mPopupPinHoverTime = 0.0f;
+        mpFocusedNode = pFocusedNode;
         mPinIndexToDisplay = pinIndex;
         mPopupPinIsInput = isInput;
     }
@@ -113,6 +113,7 @@ public:
         if (mNothingHoveredTime >= kTimeTillPopup)
         {
             mNothingHoveredTime = 0.0f;
+            mpFocusedNode = nullptr;
             mPinIndexToDisplay = static_cast<uint32_t>(-1);
         }
     }
@@ -284,8 +285,7 @@ public:
 
                     if (pRenderPass)
                     {
-                        pGraphEditorGui->setPopupNode(pCurrentNode);
-                        pGraphEditorGui->setPopupPin(i, !static_cast<bool>(j));
+                        pGraphEditorGui->setPopupPin(pCurrentNode, i, !static_cast<bool>(j));
                     }
                 }
                 else
@@ -730,7 +730,11 @@ void RenderPassUI::addUIPin(
 
 void RenderPassUI::renderPinUI(const std::string& passName, RenderGraphUI* pGraphUI, uint32_t index, bool input)
 {
-    RenderPassUI::PinUI& pinUI = input ? mInputPins[index] : mOutputPins[index];
+    auto& pins = input ? mInputPins : mOutputPins;
+    if (index >= pins.size())
+        return;
+
+    RenderPassUI::PinUI& pinUI = pins[index];
 
     size_t fieldIndex = -1;
     for (size_t i = 0; i < mReflection.getFieldCount(); ++i)
@@ -886,8 +890,7 @@ void RenderGraphUI::renderPopupMenu()
             if (ImGui::IsMouseClicked(0) || ImGui::IsMouseClicked(1))
             {
                 mpNodeGraphEditor->selectedLink = -1;
-                mpNodeGraphEditor->setPopupNode(nullptr);
-                mpNodeGraphEditor->setPopupPin(-1, false);
+                mpNodeGraphEditor->setPopupPin(nullptr, -1, false);
             }
             else
                 mpNodeGraphEditor->deselectPopupPin();
