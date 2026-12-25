@@ -49,7 +49,7 @@ float3 rgToNormal(float2 rg)
     n.xy = rg * 2.f - 1.f;
 
     // Saturate because error from BC5 can break the sqrt
-    n.z = saturate(dot(rg, rg)); // z = r*r + g*g
+    n.z = saturate(dot(n.xy, n.xy)); // z = x*x + y*y
     n.z = sqrt(1.f - n.z);
     return n;
 }
