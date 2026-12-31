@@ -175,8 +175,10 @@ namespace Falcor
         // Compute index of adjacent frame including optional warping.
         auto adjacentFrame = [this] (size_t frame, int32_t offset = 1)
         {
-            size_t count = mKeyframes.size();
-            return mEnableWarping ? (frame + count + offset) % count : std::clamp(frame + offset, (size_t)0, count - 1);
+            // Keep frame + offset signed so the predecessor of frame zero clamps to zero.
+            const int64_t index = static_cast<int64_t>(frame) + offset;
+            const int64_t count = static_cast<int64_t>(mKeyframes.size());
+            return static_cast<size_t>(mEnableWarping ? (index + count) % count : std::clamp<int64_t>(index, 0, count - 1));
         };
 
         if (mode == InterpolationMode::Linear || mKeyframes.size() < 4)
