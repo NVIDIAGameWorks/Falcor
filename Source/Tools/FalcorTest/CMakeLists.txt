@@ -66,6 +66,7 @@ target_sources(FalcorTest PRIVATE
     Tests/Sampling/SampleGeneratorTests.cpp
     Tests/Sampling/SampleGeneratorTests.cs.slang
 
+    Tests/Scene/AnimationTests.cpp
     Tests/Scene/EnvMapTests.cpp
 
     Tests/Scene/Material/BSDFTests.cpp
