@@ -60,7 +60,7 @@ struct Camera
 
         // Compute the normalized ray direction assuming a pinhole camera.
         ray.origin = camData.posW;
-        ray.dir = normalize(computeNonNormalizedRayDirPinhole(pixel, frameDim, applyJitter));
+        ray.dir = normalize(computeNonNormalizedRayDirPinhole(camData, pixel, frameDim, applyJitter));
 
         float invCos = 1.f / dot(normalize(camData.cameraW), ray.dir);
         ray.tMin = camData.nearZ * invCos;
@@ -78,14 +78,19 @@ struct Camera
     */
     float3 computeNonNormalizedRayDirPinhole(uint2 pixel, uint2 frameDim, bool applyJitter = true)
     {
+        return computeNonNormalizedRayDirPinhole(data, pixel, frameDim, applyJitter);
+    }
+
+    float3 computeNonNormalizedRayDirPinhole(const CameraData camData, uint2 pixel, uint2 frameDim, bool applyJitter = true)
+    {
         // Compute sample position in screen space in [0,1] with origin at the top-left corner.
         // The camera jitter offsets the sample by +-0.5 pixels from the pixel center.
         float2 p = (pixel + float2(0.5f, 0.5f)) / frameDim;
-        if (applyJitter) p += float2(-data.jitterX, data.jitterY);
+        if (applyJitter) p += float2(-camData.jitterX, camData.jitterY);
         float2 ndc = float2(2, -2) * p + float2(-1, 1);
 
         // Compute the non-normalized ray direction assuming a pinhole camera.
-        return ndc.x * data.cameraU + ndc.y * data.cameraV + data.cameraW;
+        return ndc.x * camData.cameraU + ndc.y * camData.cameraV + camData.cameraW;
     }
 
 
